@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — IoT Simulator{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block topbar_meta %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="page-subtitle">Workspace overview for endpoints, schemas, and profiles.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'builder' %}" class="btn btn-primary btn-icon">
+            <i class="bi bi-tools" aria-hidden="true"></i>
+            Open Builder
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon endpoints" aria-hidden="true">
+                <i class="bi bi-hdd-network"></i>
+            </div>
+            <p class="stat-card-label">Total Endpoints</p>
+            <p class="stat-card-value">{{ endpoint_count }}</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon schemas" aria-hidden="true">
+                <i class="bi bi-braces"></i>
+            </div>
+            <p class="stat-card-label">Total Schemas</p>
+            <p class="stat-card-value">{{ schema_count }}</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon profiles" aria-hidden="true">
+                <i class="bi bi-collection"></i>
+            </div>
+            <p class="stat-card-label">Total Profiles</p>
+            <p class="stat-card-value">{{ profile_count }}</p>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-icon fields" aria-hidden="true">
+                <i class="bi bi-ui-checks-grid"></i>
+            </div>
+            <p class="stat-card-label">Total Fields</p>
+            <p class="stat-card-value">{{ field_count }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="app-card h-100">
+            <div class="app-card-header">
+                <h2>Recent Activity</h2>
+                {% include "components/badge.html" with text="Summary" style="secondary" %}
+            </div>
+            <div class="app-card-body">
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <span class="activity-icon"><i class="bi bi-hdd-network"></i></span>
+                        <div class="activity-body">
+                            <p class="activity-title">Endpoints configured</p>
+                            <p class="activity-text">
+                                {{ endpoint_count }} WebSocket endpoint{{ endpoint_count|pluralize }} ready to connect.
+                            </p>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <span class="activity-icon"><i class="bi bi-braces"></i></span>
+                        <div class="activity-body">
+                            <p class="activity-title">Schema definitions</p>
+                            <p class="activity-text">
+                                {{ schema_count }} schema{{ schema_count|pluralize }} with {{ field_count }} field{{ field_count|pluralize }} total.
+                            </p>
+                        </div>
+                    </li>
+                    <li class="activity-item">
+                        <span class="activity-icon"><i class="bi bi-collection"></i></span>
+                        <div class="activity-body">
+                            <p class="activity-title">Saved profiles</p>
+                            <p class="activity-text">
+                                {{ profile_count }} profile{{ profile_count|pluralize }} available to load in the Builder.
+                            </p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="app-card h-100">
+            <div class="app-card-header">
+                <h2>Quick Actions</h2>
+            </div>
+            <div class="app-card-body">
+                <p class="text-muted small mb-3">Jump into the most common workflows.</p>
+                <div class="quick-links">
+                    <a href="{% url 'endpoint_create' %}" class="btn btn-outline-secondary btn-sm btn-icon">
+                        <i class="bi bi-plus-lg"></i> Endpoint
+                    </a>
+                    <a href="{% url 'schema_create' %}" class="btn btn-outline-secondary btn-sm btn-icon">
+                        <i class="bi bi-plus-lg"></i> Schema
+                    </a>
+                    <a href="{% url 'profile_create' %}" class="btn btn-outline-secondary btn-sm btn-icon">
+                        <i class="bi bi-plus-lg"></i> Profile
+                    </a>
+                    <a href="{% url 'builder' %}" class="btn btn-outline-primary btn-sm btn-icon">
+                        <i class="bi bi-send"></i> Send payload
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

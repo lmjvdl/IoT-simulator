@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Import Schema — IoT Simulator{% endblock %}
+{% block topbar_title %}Import Schema{% endblock %}
+{% block topbar_meta %}Schemas{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Import Schema</h1>
+        <p class="page-subtitle">Upload a portable schema JSON file exported from this or another installation.</p>
+    </div>
+</div>
+
+<div class="app-card form-panel">
+    <div class="app-card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-4">
+                <label for="{{ form.json_file.id_for_label }}" class="form-label">Choose JSON File</label>
+                {{ form.json_file }}
+                <div class="form-text">
+                    Accepts an exported schema (<code>schema</code> + <code>fields</code>)
+                    or a sample payload JSON (fields are inferred from nested paths).
+                    Max 1 MB. Duplicate names get an “(Imported)” suffix.
+                </div>
+                {% if form.json_file.errors %}
+                    <div class="invalid-feedback d-block">{{ form.json_file.errors|striptags }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-icon">
+                    <i class="bi bi-upload" aria-hidden="true"></i> Import
+                </button>
+                <a href="{% url 'schema_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{# Usage: {% include "components/empty_state.html" with title="..." text="..." action_url=... action_label="..." icon="bi-inbox" %} #}
+<div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+        <i class="bi {{ icon|default:'bi-inbox' }}"></i>
+    </div>
+    <h2 class="empty-state-title">{{ title }}</h2>
+    {% if text %}
+        <p class="empty-state-text">{{ text }}</p>
+    {% endif %}
+    {% if action_url and action_label %}
+        <a href="{{ action_url }}" class="btn btn-primary btn-icon">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            {{ action_label }}
+        </a>
+    {% endif %}
+</div>

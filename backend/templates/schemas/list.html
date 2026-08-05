@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Schemas — IoT Simulator{% endblock %}
+{% block topbar_title %}Schemas{% endblock %}
+{% block topbar_meta %}Payload structure{% endblock %}
+
+{% block content %}
+{% url 'schema_create' as schema_create_url %}
+{% url 'schema_import' as schema_import_url %}
+<div class="page-header">
+    <div>
+        <h1>Schemas</h1>
+        <p class="page-subtitle">Define payload field structures used by the generator.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ schema_create_url }}" class="btn btn-primary btn-icon">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> New Schema
+        </a>
+        <a href="{{ schema_import_url }}" class="btn btn-outline-secondary btn-icon">
+            <i class="bi bi-upload" aria-hidden="true"></i> Import Schema
+        </a>
+    </div>
+</div>
+
+{% if schemas %}
+<div class="table-panel">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Schema Name</th>
+                <th>Field Count</th>
+                <th>Created At</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for schema in schemas %}
+            <tr>
+                <td>
+                    <a href="{% url 'schema_detail' schema.pk %}" class="fw-semibold">{{ schema.name }}</a>
+                </td>
+                <td>
+                    {% include "components/badge.html" with text=schema.field_count style="secondary" %}
+                </td>
+                <td class="text-nowrap">{{ schema.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <div class="table-actions">
+                        <a href="{% url 'schema_detail' schema.pk %}" class="btn btn-sm btn-outline-primary btn-icon">
+                            <i class="bi bi-eye" aria-hidden="true"></i> View
+                        </a>
+                        <a href="{% url 'schema_export' schema.pk %}" class="btn btn-sm btn-outline-secondary btn-icon">
+                            <i class="bi bi-download" aria-hidden="true"></i> Export
+                        </a>
+                        <a href="{% url 'schema_delete' schema.pk %}" class="btn btn-sm btn-outline-danger btn-icon">
+                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    {% include "components/empty_state.html" with title="No schemas yet" text="Create a schema and add fields to define the JSON payload shape." action_url=schema_create_url action_label="New Schema" icon="bi-braces" %}
+{% endif %}
+{% endblock %}

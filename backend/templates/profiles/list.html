@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Profiles — IoT Simulator{% endblock %}
+{% block topbar_title %}Profiles{% endblock %}
+{% block topbar_meta %}Saved configurations{% endblock %}
+
+{% block content %}
+{% url 'profile_create' as profile_create_url %}
+{% include "components/page_header.html" with title="Profiles" subtitle="Reusable endpoint, schema, and generator configurations." action_url=profile_create_url action_label="Create Profile" action_icon="bi-plus-lg" %}
+
+{% if profiles %}
+<div class="row g-3">
+    {% for profile in profiles %}
+    <div class="col-md-6 col-xl-4">
+        <article class="profile-card">
+            <div class="profile-card-body">
+                <h2 class="profile-card-title">{{ profile.name }}</h2>
+                <ul class="profile-card-meta">
+                    <li>
+                        <i class="bi bi-hdd-network" aria-hidden="true"></i>
+                        <span><strong>Endpoint:</strong> {{ profile.endpoint.name }}</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-braces" aria-hidden="true"></i>
+                        <span><strong>Schema:</strong> {{ profile.schema.name }}</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-clock" aria-hidden="true"></i>
+                        <span>{{ profile.created_at|date:"Y-m-d H:i" }}</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="profile-card-footer">
+                <a href="{% url 'builder' %}?profile={{ profile.pk }}" class="btn btn-sm btn-primary btn-icon">
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Load
+                </a>
+                <a href="{% url 'profile_detail' profile.pk %}" class="btn btn-sm btn-outline-secondary btn-icon">
+                    <i class="bi bi-eye" aria-hidden="true"></i> Open
+                </a>
+                <a href="{% url 'profile_delete' profile.pk %}" class="btn btn-sm btn-outline-danger btn-icon">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                </a>
+            </div>
+        </article>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    {% include "components/empty_state.html" with title="No profiles yet" text="Create a profile here or save one from the Payload Builder." action_url=profile_create_url action_label="Create Profile" icon="bi-collection" %}
+{% endif %}
+{% endblock %}

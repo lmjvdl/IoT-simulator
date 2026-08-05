@@ -1,0 +1,13 @@
+{# Structural card shell. Pass title; nest body content after include is not possible —
+   prefer app-card classes directly, or use this for header-only reference. #}
+<div class="app-card{% if extra_class %} {{ extra_class }}{% endif %}">
+    {% if title %}
+    <div class="app-card-header">
+        <h2>{{ title }}</h2>
+        {% if header_action %}{{ header_action }}{% endif %}
+    </div>
+    {% endif %}
+    <div class="app-card-body">
+        {% if body %}{{ body }}{% endif %}
+    </div>
+</div>

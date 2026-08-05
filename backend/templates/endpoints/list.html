@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Endpoints — IoT Simulator{% endblock %}
+{% block topbar_title %}Endpoints{% endblock %}
+{% block topbar_meta %}WebSocket targets{% endblock %}
+
+{% block content %}
+{% url 'endpoint_create' as endpoint_create_url %}
+{% include "components/page_header.html" with title="Endpoints" subtitle="Manage WebSocket destinations for payload delivery." action_url=endpoint_create_url action_label="Add Endpoint" action_icon="bi-plus-lg" %}
+
+{% if endpoints %}
+<div class="table-panel">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>WebSocket URL</th>
+                <th>Description</th>
+                <th>Created At</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for endpoint in endpoints %}
+            <tr>
+                <td class="fw-semibold">{{ endpoint.name }}</td>
+                <td><code>{{ endpoint.url }}</code></td>
+                <td>{{ endpoint.description|default:"—" }}</td>
+                <td class="text-nowrap">{{ endpoint.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <div class="table-actions">
+                        <a href="{% url 'endpoint_edit' endpoint.pk %}" class="btn btn-sm btn-outline-secondary btn-icon">
+                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                        </a>
+                        <a href="{% url 'endpoint_delete' endpoint.pk %}" class="btn btn-sm btn-outline-danger btn-icon">
+                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    {% include "components/empty_state.html" with title="No endpoints yet" text="Create a WebSocket endpoint to start sending simulated payloads." action_url=endpoint_create_url action_label="Add Endpoint" icon="bi-hdd-network" %}
+{% endif %}
+{% endblock %}

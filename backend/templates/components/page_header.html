@@ -1,0 +1,16 @@
+<div class="page-header">
+    <div>
+        <h1>{{ title }}</h1>
+        {% if subtitle %}
+            <p class="page-subtitle">{{ subtitle }}</p>
+        {% endif %}
+    </div>
+    {% if action_url and action_label %}
+    <div class="page-actions">
+        <a href="{{ action_url }}" class="btn btn-primary btn-icon">
+            <i class="bi {{ action_icon|default:'bi-plus-lg' }}" aria-hidden="true"></i>
+            {{ action_label }}
+        </a>
+    </div>
+    {% endif %}
+</div>

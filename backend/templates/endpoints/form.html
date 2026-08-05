@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — IoT Simulator{% endblock %}
+{% block topbar_title %}{{ page_title }}{% endblock %}
+{% block topbar_meta %}Endpoints{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="page-subtitle">Define the WebSocket URL the simulator will connect to.</p>
+    </div>
+</div>
+
+<div class="app-card form-panel">
+    <div class="app-card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="{{ form.name.id_for_label }}" class="form-label">Name</label>
+                {{ form.name }}
+                <div class="form-text">A short label shown in the Builder and Profiles.</div>
+                {% if form.name.errors %}
+                    <div class="invalid-feedback d-block">{{ form.name.errors|striptags }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="{{ form.url.id_for_label }}" class="form-label">WebSocket URL</label>
+                {{ form.url }}
+                <div class="form-text">Example: <code>ws://localhost:8080/ws</code> or <code>wss://…</code></div>
+                {% if form.url.errors %}
+                    <div class="invalid-feedback d-block">{{ form.url.errors|striptags }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                {{ form.description }}
+                <div class="form-text">Optional notes about this destination.</div>
+                {% if form.description.errors %}
+                    <div class="invalid-feedback d-block">{{ form.description.errors|striptags }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-icon">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i> Save
+                </button>
+                <a href="{% url 'endpoint_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

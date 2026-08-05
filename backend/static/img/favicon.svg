@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1a2738"/>
+      <stop offset="1" stop-color="#0b1017"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="8" y1="6" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7dd3fc"/>
+      <stop offset="0.45" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#bg)"/>
+  <rect x="0.6" y="0.6" width="30.8" height="30.8" rx="7.4" stroke="url(#accent)" stroke-opacity="0.4"/>
+  <path d="M9.6 10.8a9 9 0 0 1 0 10.4" stroke="url(#accent)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+  <path d="M22.4 10.8a9 9 0 0 0 0 10.4" stroke="url(#accent)" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+  <path d="M12.2 12.8a5.6 5.6 0 0 1 0 6.4" stroke="url(#accent)" stroke-width="2.1" stroke-linecap="round" opacity="0.85"/>
+  <path d="M19.8 12.8a5.6 5.6 0 0 0 0 6.4" stroke="url(#accent)" stroke-width="2.1" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="16" cy="16" r="2.75" fill="url(#accent)"/>
+  <circle cx="16" cy="16" r="1.15" fill="#e0f2fe"/>
+  <path d="M16 18.75v5" stroke="url(#accent)" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="16" cy="25.1" r="1.4" fill="#7dd3fc"/>
+</svg>

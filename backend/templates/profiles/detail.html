@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.name }} — IoT Simulator{% endblock %}
+{% block topbar_title %}{{ profile.name }}{% endblock %}
+{% block topbar_meta %}Profile detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ profile.name }}</h1>
+        {% if profile.description %}
+            <p class="page-subtitle">{{ profile.description }}</p>
+        {% else %}
+            <p class="page-subtitle">Saved generator configuration.</p>
+        {% endif %}
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'builder' %}?profile={{ profile.pk }}" class="btn btn-primary btn-icon">
+            <i class="bi bi-tools" aria-hidden="true"></i> Open in Builder
+        </a>
+        <a href="{% url 'profile_delete' profile.pk %}" class="btn btn-outline-danger btn-icon">
+            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+        </a>
+        <a href="{% url 'profile_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="app-card mb-4">
+    <div class="app-card-header">
+        <h2>Profile Information</h2>
+    </div>
+    <div class="app-card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <dl class="mb-0">
+                    <dt>Name</dt>
+                    <dd>{{ profile.name }}</dd>
+                </dl>
+            </div>
+            <div class="detail-item">
+                <dl class="mb-0">
+                    <dt>Endpoint</dt>
+                    <dd>{{ profile.endpoint.name }}</dd>
+                </dl>
+            </div>
+            <div class="detail-item">
+                <dl class="mb-0">
+                    <dt>Schema</dt>
+                    <dd>{{ profile.schema.name }}</dd>
+                </dl>
+            </div>
+            <div class="detail-item">
+                <dl class="mb-0">
+                    <dt>Created At</dt>
+                    <dd>{{ profile.created_at|date:"Y-m-d H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="app-card">
+    <div class="app-card-header">
+        <h2>Generator Configuration</h2>
+    </div>
+    {% if profile.generator_configs.all %}
+    <div class="table-panel embedded">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Mode</th>
+                    <th>Configuration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cfg in profile.generator_configs.all %}
+                <tr>
+                    <td class="fw-semibold font-mono">
+                        {{ cfg.field.name }}
+                        {% if cfg.field.path %}
+                            <div class="text-muted small font-mono">{{ cfg.field.path }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-soft badge-soft-primary">
+                            {% if cfg.field.data_type == "datetime" %}
+                                Current Time
+                            {% else %}
+                                {{ cfg.get_mode_display }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td><code>{{ cfg.config_display }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="app-card-body">
+        <div class="empty-state compact">
+            <div class="empty-state-icon"><i class="bi bi-sliders"></i></div>
+            <h3 class="empty-state-title">No generator settings</h3>
+            <p class="empty-state-text mb-0">
+                Save again from the Payload Builder to store field generator configuration.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

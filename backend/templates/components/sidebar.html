@@ -1,0 +1,43 @@
+<aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+    <a class="app-sidebar-brand" href="{% url 'dashboard' %}">
+        <span class="app-sidebar-brand-icon" aria-hidden="true">
+            <i class="bi bi-broadcast-pin"></i>
+        </span>
+        <span class="app-sidebar-brand-text">IoT Simulator</span>
+    </a>
+
+    <nav class="app-sidebar-nav">
+        <div class="app-sidebar-label">Menu</div>
+        <a class="app-nav-link {% if active_nav == 'dashboard' %}active{% endif %}"
+           href="{% url 'dashboard' %}">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+        <a class="app-nav-link {% if active_nav == 'endpoints' %}active{% endif %}"
+           href="{% url 'endpoint_list' %}">
+            <i class="bi bi-hdd-network" aria-hidden="true"></i>
+            <span>Endpoints</span>
+        </a>
+        <a class="app-nav-link {% if active_nav == 'schemas' %}active{% endif %}"
+           href="{% url 'schema_list' %}">
+            <i class="bi bi-braces" aria-hidden="true"></i>
+            <span>Schemas</span>
+        </a>
+        <a class="app-nav-link {% if active_nav == 'profiles' %}active{% endif %}"
+           href="{% url 'profile_list' %}">
+            <i class="bi bi-collection" aria-hidden="true"></i>
+            <span>Profiles</span>
+        </a>
+        <a class="app-nav-link {% if active_nav == 'builder' %}active{% endif %}"
+           href="{% url 'builder' %}">
+            <i class="bi bi-tools" aria-hidden="true"></i>
+            <span>Builder</span>
+        </a>
+    </nav>
+
+    <div class="app-sidebar-footer">
+        <span class="app-sidebar-footer-label">Payload simulator</span>
+        <span class="app-sidebar-credit">Crafted by <strong>lmjvdl</strong></span>
+    </div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>

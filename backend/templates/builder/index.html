@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Payload Builder — IoT Simulator{% endblock %}
+{% block topbar_title %}Builder{% endblock %}
+{% block topbar_meta %}Generate &amp; send payloads{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Payload Builder</h1>
+        <p class="page-subtitle">Connect to an endpoint, configure generators, preview JSON, and send.</p>
+    </div>
+</div>
+
+{{ endpoints_data|json_script:"endpoints-data" }}
+{{ schemas_data|json_script:"schemas-data" }}
+{{ profiles_data|json_script:"profiles-data" }}
+
+<div class="builder-grid">
+    <div class="builder-stack">
+        {# —— Connection Panel —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-plug me-1" aria-hidden="true"></i> Connection</h2>
+            </div>
+            <div class="app-card-body">
+                <div class="mb-3">
+                    <label for="profile-select" class="form-label">Profile</label>
+                    <select id="profile-select" class="form-select">
+                        <option value="">Select Profile</option>
+                        {% for profile in profiles %}
+                            <option value="{{ profile.pk }}">{{ profile.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">Optional — loads endpoint, schema, and generator settings.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="endpoint-select" class="form-label">Endpoint</label>
+                    <select id="endpoint-select" class="form-select">
+                        <option value="">Select Endpoint</option>
+                        {% for endpoint in endpoints %}
+                            <option value="{{ endpoint.pk }}">{{ endpoint.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="connection-status-row">
+                    <span class="auto-send-status-label">Connection Status</span>
+                    <span id="connection-status" class="badge text-bg-secondary status-badge">Disconnected</span>
+                </div>
+
+                <div class="connection-actions">
+                    <button type="button" id="connect-btn" class="btn btn-success btn-icon">
+                        <i class="bi bi-broadcast" aria-hidden="true"></i> Connect
+                    </button>
+                    <button type="button" id="disconnect-btn" class="btn btn-outline-secondary btn-icon" disabled>
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Disconnect
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        {# —— Schema Panel —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-braces me-1" aria-hidden="true"></i> Schema</h2>
+            </div>
+            <div class="app-card-body">
+                <label for="schema-select" class="form-label">Current Schema</label>
+                <select id="schema-select" class="form-select">
+                    <option value="">Select Schema</option>
+                    {% for schema in schemas %}
+                        <option value="{{ schema.pk }}">{{ schema.name }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">Fields below update when the schema changes.</div>
+            </div>
+        </section>
+
+        {# —— Auto Send —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Auto Send</h2>
+            </div>
+            <div class="app-card-body">
+                <div class="auto-send-status-row">
+                    <span class="auto-send-status-label">Status</span>
+                    <span id="auto-send-status" class="badge text-bg-secondary status-badge">Stopped</span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="auto-send-interval" class="form-label">Interval (milliseconds)</label>
+                    <input type="number" id="auto-send-interval" class="form-control" value="1000" min="1" step="1">
+                    <div class="form-text">How often a fresh payload is generated and sent.</div>
+                </div>
+
+                <div class="connection-actions">
+                    <button type="button" id="auto-send-start-btn" class="btn btn-success btn-icon">
+                        <i class="bi bi-play-fill" aria-hidden="true"></i> Start
+                    </button>
+                    <button type="button" id="auto-send-stop-btn" class="btn btn-outline-secondary btn-icon" disabled>
+                        <i class="bi bi-stop-fill" aria-hidden="true"></i> Stop
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="builder-stack">
+        {# —— Generator Panel —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-sliders me-1" aria-hidden="true"></i> Generator</h2>
+            </div>
+            <div class="app-card-body">
+                <div id="validation-alert" class="alert alert-danger d-none" role="alert"></div>
+                <form id="payload-form" novalidate>
+                    <div id="dynamic-fields">
+                        <div class="empty-state inset">
+                            <div class="empty-state-icon"><i class="bi bi-ui-checks"></i></div>
+                            <h3 class="empty-state-title">No schema selected</h3>
+                            <p class="empty-state-text mb-0">Select a schema to generate field controls.</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        {# —— Payload Preview —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-code-slash me-1" aria-hidden="true"></i> Payload Preview</h2>
+            </div>
+            <pre id="json-preview" class="json-preview"><code>{}</code></pre>
+            <div class="app-card-footer">
+                <div class="payload-actions">
+                    <button type="button" id="generate-json-btn" class="btn btn-primary btn-icon">
+                        <i class="bi bi-lightning-charge" aria-hidden="true"></i> Generate JSON
+                    </button>
+                    <button type="button" id="send-btn" class="btn btn-primary btn-icon">
+                        <i class="bi bi-send" aria-hidden="true"></i> Send
+                    </button>
+                    <button type="button" id="save-profile-btn" class="btn btn-outline-primary btn-icon">
+                        <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Save As Profile
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="ws-alert" class="alert d-none mb-0" role="alert"></div>
+
+        {# —— Console —— #}
+        <section class="app-card builder-panel">
+            <div class="app-card-header">
+                <h2><i class="bi bi-terminal me-1" aria-hidden="true"></i> Console</h2>
+                {% include "components/badge.html" with text="WebSocket" style="secondary" %}
+            </div>
+            <pre id="messages-console" class="messages-console" aria-live="polite"></pre>
+        </section>
+    </div>
+</div>
+
+{# Hidden form used by Save As Profile (posts to ProfileCreateView). #}
+<form id="save-profile-form" method="post" action="{% url 'profile_create' %}" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="name" id="save-profile-name">
+    <input type="hidden" name="description" id="save-profile-description">
+    <input type="hidden" name="endpoint" id="save-profile-endpoint">
+    <input type="hidden" name="schema" id="save-profile-schema">
+    <input type="hidden" name="configs_json" id="save-profile-configs">
+</form>
+
+<div class="modal fade" id="save-profile-modal" tabindex="-1" aria-labelledby="save-profile-modal-label" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="save-profile-modal-label">Save As Profile</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="save-profile-error" class="alert alert-danger d-none" role="alert"></div>
+                <div class="mb-3">
+                    <label for="save-profile-name-input" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="save-profile-name-input" required>
+                    <div class="form-text">Required. Shown in the Profiles list and Builder selector.</div>
+                </div>
+                <div class="mb-0">
+                    <label for="save-profile-description-input" class="form-label">Description</label>
+                    <textarea class="form-control" id="save-profile-description-input" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-icon" id="save-profile-confirm-btn">
+                    <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Save Profile
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/generator.js' %}"></script>
+<script src="{% static 'js/jsonbuilder.js' %}"></script>
+<script src="{% static 'js/builder.js' %}"></script>
+<script src="{% static 'js/websocket.js' %}"></script>
+<script src="{% static 'js/autosend.js' %}"></script>
+{% endblock %}

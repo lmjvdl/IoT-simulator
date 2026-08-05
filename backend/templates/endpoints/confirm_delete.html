@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Endpoint — IoT Simulator{% endblock %}
+{% block topbar_title %}Delete Endpoint{% endblock %}
+{% block topbar_meta %}Confirm{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Delete Endpoint</h1>
+        <p class="page-subtitle">This action cannot be undone.</p>
+    </div>
+</div>
+
+<div class="app-card confirm-panel">
+    <div class="app-card-body">
+        <div class="confirm-warning">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <div>
+                Are you sure you want to delete endpoint
+                <strong>{{ object.name }}</strong>?
+                Profiles that use this endpoint may be affected.
+            </div>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger btn-icon">
+                    <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                </button>
+                <a href="{% url 'endpoint_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

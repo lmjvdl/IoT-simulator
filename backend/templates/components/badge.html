@@ -1,0 +1,4 @@
+{# Usage: {% include "components/badge.html" with text="Active" style="success" %} #}
+<span class="badge badge-soft badge-soft-{{ style|default:'secondary' }}{% if extra_class %} {{ extra_class }}{% endif %}">
+    {{ text }}
+</span>

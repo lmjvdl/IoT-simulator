@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>{% block title %}IoT Simulator{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/font/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        {% include "components/sidebar.html" %}
+
+        <div class="app-main">
+            <nav class="app-topbar" aria-label="Top navigation">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button"
+                            class="app-sidebar-toggle"
+                            id="sidebar-toggle"
+                            aria-label="Toggle navigation">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="app-topbar-title">{% block topbar_title %}IoT Simulator{% endblock %}</h1>
+                </div>
+                <div class="app-topbar-meta d-none d-md-block">
+                    {% block topbar_meta %}Developer console{% endblock %}
+                </div>
+            </nav>
+
+            <main class="app-content">
+                {% include "components/alerts.html" %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script>
+        (function () {
+            var sidebar = document.getElementById("app-sidebar");
+            var toggle = document.getElementById("sidebar-toggle");
+            var backdrop = document.getElementById("sidebar-backdrop");
+            if (!sidebar || !toggle || !backdrop) return;
+
+            function openSidebar() {
+                sidebar.classList.add("is-open");
+                backdrop.classList.add("is-visible");
+                backdrop.hidden = false;
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove("is-open");
+                backdrop.classList.remove("is-visible");
+                backdrop.hidden = true;
+            }
+
+            toggle.addEventListener("click", function () {
+                if (sidebar.classList.contains("is-open")) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+
+            backdrop.addEventListener("click", closeSidebar);
+
+            window.addEventListener("resize", function () {
+                if (window.innerWidth >= 992) {
+                    closeSidebar();
+                }
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

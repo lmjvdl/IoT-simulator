@@ -1,0 +1,18 @@
+{% comment %}
+Topbar markup lives in base.html so block topbar_title works in child templates.
+This partial documents the structure for reuse/reference.
+{% endcomment %}
+<nav class="app-topbar" aria-label="Top navigation">
+    <div class="d-flex align-items-center gap-2">
+        <button type="button"
+                class="app-sidebar-toggle"
+                id="sidebar-toggle"
+                aria-label="Toggle navigation">
+            <i class="bi bi-list"></i>
+        </button>
+        <h1 class="app-topbar-title">{{ title|default:"IoT Simulator" }}</h1>
+    </div>
+    <div class="app-topbar-meta d-none d-md-block">
+        {{ meta|default:"Developer console" }}
+    </div>
+</nav>
