@@ -1,0 +1,57 @@
+{
+  "schema": {
+    "name": "TemperatureSensor",
+    "description": "Simple industrial temperature probe telemetry."
+  },
+  "fields": [
+    {
+      "name": "device_id",
+      "path": "device.id",
+      "data_type": "string",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "temp-probe-01"
+      }
+    },
+    {
+      "name": "temperature",
+      "path": "sensors.temperature.value",
+      "data_type": "number",
+      "min_value": -40,
+      "max_value": 125,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 18,
+        "maximum_value": 32
+      }
+    },
+    {
+      "name": "unit",
+      "path": "sensors.temperature.unit",
+      "data_type": "string",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "C"
+      }
+    },
+    {
+      "name": "timestamp",
+      "path": "meta.timestamp",
+      "data_type": "datetime",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "iso"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "name": "Local Echo — Temperature",
+    "description": "Send TemperatureSensor payloads to a local WebSocket echo server every second."
+  },
+  "endpoint": {
+    "name": "Local Echo",
+    "url": "ws://127.0.0.1:8765/",
+    "description": "Local development echo / mock IoT gateway."
+  },
+  "schema_ref": "TemperatureSensor",
+  "auto_send": {
+    "enabled": true,
+    "interval_ms": 1000
+  },
+  "notes": [
+    "Create the endpoint and import examples/schemas/temperature-sensor.json first.",
+    "Then create a Profile linking Local Echo + TemperatureSensor.",
+    "Open Builder, select the profile, Connect, and start Auto Send."
+  ]
+}

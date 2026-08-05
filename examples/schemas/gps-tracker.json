@@ -1,0 +1,84 @@
+{
+  "schema": {
+    "name": "GPSTracker",
+    "description": "Fleet GPS tracker position and motion sample."
+  },
+  "fields": [
+    {
+      "name": "vehicle_id",
+      "path": "vehicle.id",
+      "data_type": "string",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "truck-07"
+      }
+    },
+    {
+      "name": "latitude",
+      "path": "location.lat",
+      "data_type": "number",
+      "min_value": -90,
+      "max_value": 90,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 35.6,
+        "maximum_value": 35.8
+      }
+    },
+    {
+      "name": "longitude",
+      "path": "location.lng",
+      "data_type": "number",
+      "min_value": -180,
+      "max_value": 180,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 51.3,
+        "maximum_value": 51.5
+      }
+    },
+    {
+      "name": "speed_kmh",
+      "path": "motion.speed_kmh",
+      "data_type": "number",
+      "min_value": 0,
+      "max_value": 200,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 0,
+        "maximum_value": 90
+      }
+    },
+    {
+      "name": "heading",
+      "path": "motion.heading",
+      "data_type": "integer",
+      "min_value": 0,
+      "max_value": 359,
+      "required": false,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 0,
+        "maximum_value": 359
+      }
+    },
+    {
+      "name": "timestamp",
+      "path": "meta.timestamp",
+      "data_type": "datetime",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "iso"
+      }
+    }
+  ]
+}

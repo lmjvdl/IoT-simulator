@@ -1,0 +1,16 @@
+{
+  "vehicle": {
+    "id": "truck-07"
+  },
+  "location": {
+    "lat": 35.6892,
+    "lng": 51.389
+  },
+  "motion": {
+    "speed_kmh": 42.5,
+    "heading": 175
+  },
+  "meta": {
+    "timestamp": "2026-08-05T12:00:00.000Z"
+  }
+}

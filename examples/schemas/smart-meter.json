@@ -1,0 +1,97 @@
+{
+  "schema": {
+    "name": "SmartMeter",
+    "description": "Residential smart meter reading with nested energy metrics."
+  },
+  "fields": [
+    {
+      "name": "meter_id",
+      "path": "meter.id",
+      "data_type": "string",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "SM-1042"
+      }
+    },
+    {
+      "name": "voltage",
+      "path": "readings.voltage",
+      "data_type": "number",
+      "min_value": 180,
+      "max_value": 260,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 220,
+        "maximum_value": 240
+      }
+    },
+    {
+      "name": "current",
+      "path": "readings.current",
+      "data_type": "number",
+      "min_value": 0,
+      "max_value": 100,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 1.5,
+        "maximum_value": 12.0
+      }
+    },
+    {
+      "name": "power_kw",
+      "path": "readings.power_kw",
+      "data_type": "number",
+      "min_value": 0,
+      "max_value": 50,
+      "required": true,
+      "generator": {
+        "mode": "random",
+        "minimum_value": 0.2,
+        "maximum_value": 4.5
+      }
+    },
+    {
+      "name": "sequence",
+      "path": "meta.sequence",
+      "data_type": "integer",
+      "min_value": 0,
+      "max_value": 999999,
+      "required": true,
+      "generator": {
+        "mode": "increment",
+        "minimum_value": 1,
+        "maximum_value": 999999,
+        "step_value": 1
+      }
+    },
+    {
+      "name": "online",
+      "path": "status.online",
+      "data_type": "boolean",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "true"
+      }
+    },
+    {
+      "name": "timestamp",
+      "path": "meta.timestamp",
+      "data_type": "datetime",
+      "min_value": null,
+      "max_value": null,
+      "required": true,
+      "generator": {
+        "mode": "fixed",
+        "fixed_value": "unix_milliseconds"
+      }
+    }
+  ]
+}

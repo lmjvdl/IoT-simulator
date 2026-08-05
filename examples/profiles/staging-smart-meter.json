@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "name": "Staging Gateway — Smart Meter",
+    "description": "Continuous smart meter stream against a staging WebSocket gateway."
+  },
+  "endpoint": {
+    "name": "Staging Gateway",
+    "url": "wss://iot-gateway.example.com/ws/ingest",
+    "description": "Replace with your staging gateway URL."
+  },
+  "schema_ref": "SmartMeter",
+  "auto_send": {
+    "enabled": true,
+    "interval_ms": 2000
+  },
+  "notes": [
+    "Import examples/schemas/smart-meter.json.",
+    "Update the endpoint URL to your real gateway.",
+    "Use Auto Send to simulate a fleet of meters with incrementing sequence numbers."
+  ]
+}

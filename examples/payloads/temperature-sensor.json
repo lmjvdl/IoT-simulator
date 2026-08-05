@@ -1,0 +1,14 @@
+{
+  "device": {
+    "id": "temp-probe-01"
+  },
+  "sensors": {
+    "temperature": {
+      "value": 24.7,
+      "unit": "C"
+    }
+  },
+  "meta": {
+    "timestamp": "2026-08-05T12:00:00.000Z"
+  }
+}

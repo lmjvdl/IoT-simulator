@@ -1,0 +1,17 @@
+{
+  "meter": {
+    "id": "SM-1042"
+  },
+  "readings": {
+    "voltage": 231.4,
+    "current": 5.82,
+    "power_kw": 1.35
+  },
+  "status": {
+    "online": true
+  },
+  "meta": {
+    "sequence": 1042,
+    "timestamp": 1754395200000
+  }
+}
