@@ -34,7 +34,7 @@ IoT Simulator is a **local-first IoT device simulator and testing tool**. It hel
 | **Endpoints** | Named `ws://` / `wss://` destinations |
 | **Schemas + Fields** | Typed payload definitions with optional nested paths |
 | **Profiles** | Saved combinations of endpoint + schema + generator settings |
-| **Builder** | Connect, generate, preview, send, and auto-send |
+| **Builder** | Connect, generate, preview, send, auto-send, and batch multi-schema send |
 | **Desktop shell** | Optional Tauri v2 wrapper that starts Django locally |
 
 ## Data model
@@ -80,6 +80,7 @@ If `path` is blank, the field `name` is used as a top-level key.
 4. **Generate** builds nested JSON from current generator rules.
 5. **Send** transmits `JSON.stringify(payload)` over the open socket.
 6. **Auto Send** repeats generate + send on an interval.
+7. **Batch Send** generates one payload per selected schema and sends them sequentially to the same connection.
 
 Django only serves configuration; it never sees the outbound payload at send time.
 

@@ -18,27 +18,27 @@
 {{ profiles_data|json_script:"profiles-data" }}
 
 <div class="builder-grid">
-    <div class="builder-stack">
+    <aside class="builder-stack builder-controls" aria-label="Connection controls">
         {# —— Connection Panel —— #}
-        <section class="app-card builder-panel">
+        <section class="app-card builder-panel builder-panel--compact">
             <div class="app-card-header">
                 <h2><i class="bi bi-plug me-1" aria-hidden="true"></i> Connection</h2>
+                <span id="connection-status" class="badge text-bg-secondary status-badge">Disconnected</span>
             </div>
             <div class="app-card-body">
-                <div class="mb-3">
+                <div class="builder-field">
                     <label for="profile-select" class="form-label">Profile</label>
-                    <select id="profile-select" class="form-select">
+                    <select id="profile-select" class="form-select form-select-sm" title="Optional — loads endpoint, schema, and generator settings.">
                         <option value="">Select Profile</option>
                         {% for profile in profiles %}
                             <option value="{{ profile.pk }}">{{ profile.name }}</option>
                         {% endfor %}
                     </select>
-                    <div class="form-text">Optional — loads endpoint, schema, and generator settings.</div>
                 </div>
 
-                <div class="mb-3">
+                <div class="builder-field">
                     <label for="endpoint-select" class="form-label">Endpoint</label>
-                    <select id="endpoint-select" class="form-select">
+                    <select id="endpoint-select" class="form-select form-select-sm">
                         <option value="">Select Endpoint</option>
                         {% for endpoint in endpoints %}
                             <option value="{{ endpoint.pk }}">{{ endpoint.name }}</option>
@@ -46,16 +46,11 @@
                     </select>
                 </div>
 
-                <div class="connection-status-row">
-                    <span class="auto-send-status-label">Connection Status</span>
-                    <span id="connection-status" class="badge text-bg-secondary status-badge">Disconnected</span>
-                </div>
-
                 <div class="connection-actions">
-                    <button type="button" id="connect-btn" class="btn btn-success btn-icon">
+                    <button type="button" id="connect-btn" class="btn btn-success btn-sm btn-icon">
                         <i class="bi bi-broadcast" aria-hidden="true"></i> Connect
                     </button>
-                    <button type="button" id="disconnect-btn" class="btn btn-outline-secondary btn-icon" disabled>
+                    <button type="button" id="disconnect-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
                         <i class="bi bi-x-circle" aria-hidden="true"></i> Disconnect
                     </button>
                 </div>
@@ -63,50 +58,88 @@
         </section>
 
         {# —— Schema Panel —— #}
-        <section class="app-card builder-panel">
+        <section class="app-card builder-panel builder-panel--compact">
             <div class="app-card-header">
                 <h2><i class="bi bi-braces me-1" aria-hidden="true"></i> Schema</h2>
             </div>
             <div class="app-card-body">
-                <label for="schema-select" class="form-label">Current Schema</label>
-                <select id="schema-select" class="form-select">
-                    <option value="">Select Schema</option>
-                    {% for schema in schemas %}
-                        <option value="{{ schema.pk }}">{{ schema.name }}</option>
-                    {% endfor %}
-                </select>
-                <div class="form-text">Fields below update when the schema changes.</div>
+                <div class="builder-field builder-field--last">
+                    <label for="schema-select" class="form-label">Current Schema</label>
+                    <select id="schema-select" class="form-select form-select-sm" title="Fields below update when the schema changes.">
+                        <option value="">Select Schema</option>
+                        {% for schema in schemas %}
+                            <option value="{{ schema.pk }}">{{ schema.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
             </div>
         </section>
 
         {# —— Auto Send —— #}
-        <section class="app-card builder-panel">
+        <section class="app-card builder-panel builder-panel--compact">
             <div class="app-card-header">
                 <h2><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Auto Send</h2>
+                <span id="auto-send-status" class="badge text-bg-secondary status-badge">Stopped</span>
             </div>
             <div class="app-card-body">
-                <div class="auto-send-status-row">
-                    <span class="auto-send-status-label">Status</span>
-                    <span id="auto-send-status" class="badge text-bg-secondary status-badge">Stopped</span>
-                </div>
-
-                <div class="mb-3">
-                    <label for="auto-send-interval" class="form-label">Interval (milliseconds)</label>
-                    <input type="number" id="auto-send-interval" class="form-control" value="1000" min="1" step="1">
-                    <div class="form-text">How often a fresh payload is generated and sent.</div>
+                <div class="builder-field builder-field--inline">
+                    <label for="auto-send-interval" class="form-label">Interval (ms)</label>
+                    <input type="number" id="auto-send-interval" class="form-control form-control-sm" value="1000" min="1" step="1" title="How often a fresh payload is generated and sent.">
                 </div>
 
                 <div class="connection-actions">
-                    <button type="button" id="auto-send-start-btn" class="btn btn-success btn-icon">
+                    <button type="button" id="auto-send-start-btn" class="btn btn-success btn-sm btn-icon">
                         <i class="bi bi-play-fill" aria-hidden="true"></i> Start
                     </button>
-                    <button type="button" id="auto-send-stop-btn" class="btn btn-outline-secondary btn-icon" disabled>
+                    <button type="button" id="auto-send-stop-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
                         <i class="bi bi-stop-fill" aria-hidden="true"></i> Stop
                     </button>
                 </div>
             </div>
         </section>
-    </div>
+
+        {# —— Batch Send —— #}
+        <section class="app-card builder-panel builder-panel--compact">
+            <div class="app-card-header">
+                <h2><i class="bi bi-collection" aria-hidden="true"></i> Batch Send</h2>
+                <span id="batch-send-status" class="badge text-bg-secondary status-badge">Idle</span>
+            </div>
+            <div class="app-card-body">
+                <div class="builder-field">
+                    <div class="batch-schema-toolbar">
+                        <span class="form-label mb-0">Schemas</span>
+                        <div class="batch-schema-toolbar-actions">
+                            <button type="button" id="batch-select-all-btn" class="btn btn-link btn-sm batch-link-btn">All</button>
+                            <button type="button" id="batch-clear-btn" class="btn btn-link btn-sm batch-link-btn">Clear</button>
+                        </div>
+                    </div>
+                    <div id="batch-schema-list" class="batch-schema-list" role="group" aria-label="Schemas to send"></div>
+                    <div id="batch-selection-count" class="form-text batch-selection-count">0 selected</div>
+                </div>
+
+                <div class="builder-field builder-field--inline">
+                    <label for="batch-send-delay" class="form-label">Delay (ms)</label>
+                    <input type="number" id="batch-send-delay" class="form-control form-control-sm" value="100" min="0" step="1" title="Pause between each schema payload. Use 0 for back-to-back sends.">
+                </div>
+
+                <div id="batch-send-progress" class="batch-send-progress d-none" aria-live="polite">
+                    <div class="batch-progress-track" aria-hidden="true">
+                        <div id="batch-progress-bar" class="batch-progress-bar"></div>
+                    </div>
+                    <div id="batch-progress-label" class="batch-progress-label">0 / 0</div>
+                </div>
+
+                <div class="connection-actions">
+                    <button type="button" id="batch-send-start-btn" class="btn btn-primary btn-sm btn-icon">
+                        <i class="bi bi-send-check" aria-hidden="true"></i> Send All
+                    </button>
+                    <button type="button" id="batch-send-cancel-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </section>
+    </aside>
 
     <div class="builder-stack">
         {# —— Generator Panel —— #}
@@ -208,4 +241,5 @@
 <script src="{% static 'js/builder.js' %}"></script>
 <script src="{% static 'js/websocket.js' %}"></script>
 <script src="{% static 'js/autosend.js' %}"></script>
+<script src="{% static 'js/batchsend.js' %}"></script>
 {% endblock %}

@@ -62,6 +62,7 @@ Desktop shell:
 | `sender/utils/schema_export.py` | Portable schema JSON |
 | `sender/utils/schema_import.py` | Import validation and persistence |
 | `static/js/builder.js` | Builder UI orchestration |
+| `static/js/batchsend.js` | Multi-schema batch send |
 | `static/js/generator.js` | Value generation |
 | `static/js/websocket.js` | Connect / send / status |
 | `static/js/autosend.js` | Interval sender |

@@ -110,6 +110,12 @@
         ) {
             window.IoTAutoSend.handleDisconnect();
         }
+        if (
+            window.IoTBatchSend &&
+            typeof window.IoTBatchSend.handleDisconnect === "function"
+        ) {
+            window.IoTBatchSend.handleDisconnect();
+        }
     }
 
     function resetToDisconnected() {
@@ -225,6 +231,57 @@
         }
     }
 
+    function sendObject(payload, options) {
+        var quiet = options && options.quiet;
+        var label = (options && options.label) || "PAYLOAD SENT";
+
+        if (!quiet) {
+            hideAlert();
+        }
+
+        if (!isConnected()) {
+            showAlert("Not connected. Connect to an endpoint before sending.", "warning");
+            return false;
+        }
+
+        if (payload === null || payload === undefined || typeof payload !== "object") {
+            showAlert("Invalid payload. Expected a JSON object.", "warning");
+            return false;
+        }
+
+        var message;
+        try {
+            message = JSON.stringify(payload);
+        } catch (err) {
+            showAlert(
+                "Send Failed: " + (err.message || "Could not serialize JSON."),
+                "danger"
+            );
+            return false;
+        }
+
+        if (!message || message === "{}") {
+            showAlert("Invalid payload. Generate JSON before sending.", "warning");
+            return false;
+        }
+
+        try {
+            socket.send(message);
+            appendTimedMessage(label);
+            if (!quiet) {
+                showAlert("Message Sent Successfully", "success");
+            }
+            return true;
+        } catch (err) {
+            showAlert(
+                "Send Failed: " + (err.message || String(err)),
+                "danger"
+            );
+            appendTimedMessage("SEND FAILED");
+            return false;
+        }
+    }
+
     function send(options) {
         var quiet = options && options.quiet;
 
@@ -254,32 +311,10 @@
             return false;
         }
 
-        var message;
-        try {
-            message = JSON.stringify(payload);
-        } catch (err) {
-            showAlert(
-                "Send Failed: " + (err.message || "Could not serialize JSON."),
-                "danger"
-            );
-            return false;
-        }
-
-        try {
-            socket.send(message);
-            appendTimedMessage("PAYLOAD SENT");
-            if (!quiet) {
-                showAlert("Message Sent Successfully", "success");
-            }
-            return true;
-        } catch (err) {
-            showAlert(
-                "Send Failed: " + (err.message || String(err)),
-                "danger"
-            );
-            appendTimedMessage("SEND FAILED");
-            return false;
-        }
+        return sendObject(payload, {
+            quiet: quiet,
+            label: "PAYLOAD SENT",
+        });
     }
 
     connectBtn.addEventListener("click", connect);
@@ -306,6 +341,7 @@
         isConnected: isConnected,
         getPayloadText: getGeneratedPayloadText,
         sendPayload: send,
+        sendObject: sendObject,
         appendMessage: appendTimedMessage,
         showAlert: showAlert,
         hideAlert: hideAlert,

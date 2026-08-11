@@ -37,7 +37,7 @@ Helper script:
 2. **Import a schema** — Schemas → Import → choose [`examples/schemas/temperature-sensor.json`](../examples/schemas/temperature-sensor.json)
 3. **Create a profile** — link the endpoint and schema (generator settings can come from the imported schema)
 4. **Open Builder** — select the profile → **Connect** → **Generate** → **Send**
-5. Optionally enable **Auto Send** with a 1000 ms interval
+5. Optionally enable **Auto Send** with a 1000 ms interval, or use **Batch Send** to deliver many schemas in one run
 
 ## Desktop (optional)
 

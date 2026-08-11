@@ -625,6 +625,238 @@
         return result;
     }
 
+    /**
+     * Build a default generator mode/config for a field when no profile config exists.
+     * Prefers random ranges from schema min/max so batch sends stay realistic.
+     */
+    function defaultModeAndConfig(field) {
+        var dataType = field.data_type;
+
+        if (gen.isDatetimeType(dataType)) {
+            return {
+                mode: "fixed",
+                config: { value: gen.DATETIME_FORMATS.iso },
+            };
+        }
+
+        if (gen.isNumericType(dataType)) {
+            var hasMin =
+                field.min_value !== null && field.min_value !== undefined;
+            var hasMax =
+                field.max_value !== null && field.max_value !== undefined;
+
+            if (hasMin && hasMax) {
+                return {
+                    mode: "random",
+                    config: {
+                        min: field.min_value,
+                        max: field.max_value,
+                    },
+                };
+            }
+
+            if (field.required) {
+                return {
+                    mode: "fixed",
+                    config: {
+                        value: hasMin ? field.min_value : 0,
+                    },
+                };
+            }
+
+            return { mode: "fixed", config: { value: "" } };
+        }
+
+        if (dataType === "boolean") {
+            if (field.required) {
+                return { mode: "fixed", config: { value: "true" } };
+            }
+            return { mode: "fixed", config: { value: "" } };
+        }
+
+        // string (and any other non-numeric type)
+        if (field.required) {
+            return {
+                mode: "fixed",
+                config: { value: field.name || "value" },
+            };
+        }
+        return { mode: "fixed", config: { value: "" } };
+    }
+
+    function modeAndConfigFromGenerator(field, cfg) {
+        if (!cfg) {
+            return defaultModeAndConfig(field);
+        }
+
+        var mode = cfg.mode || "fixed";
+        var dataType = field.data_type;
+        var config = {};
+
+        if (gen.isDatetimeType(dataType)) {
+            config.value =
+                cfg.fixed_value &&
+                Object.values(gen.DATETIME_FORMATS).indexOf(cfg.fixed_value) !== -1
+                    ? cfg.fixed_value
+                    : gen.DATETIME_FORMATS.iso;
+            return { mode: "fixed", config: config };
+        }
+
+        if (mode === "fixed") {
+            config.value =
+                cfg.fixed_value !== null && cfg.fixed_value !== undefined
+                    ? cfg.fixed_value
+                    : "";
+        } else if (mode === "random") {
+            config.min = cfg.minimum_value;
+            config.max = cfg.maximum_value;
+        } else if (mode === "increment") {
+            config.min = cfg.minimum_value;
+            config.max = cfg.maximum_value;
+            config.step = cfg.step_value;
+        }
+
+        var validation = gen.validateConfig(mode, config, dataType);
+        if (!validation.ok) {
+            return defaultModeAndConfig(field);
+        }
+
+        return { mode: mode, config: config };
+    }
+
+    /**
+     * Generate a nested payload for a schema without using the Generator form DOM.
+     * generators: optional FieldGeneratorConfig-like list from a profile.
+     * Returns { ok: true, payload } or { ok: false, message }.
+     */
+    function generateFromSchema(schema, generators) {
+        if (!schema) {
+            return { ok: false, message: "Schema is required." };
+        }
+
+        var fields = schema.fields || [];
+        if (!fields.length) {
+            return {
+                ok: false,
+                message: (schema.name || "Schema") + " has no fields.",
+            };
+        }
+
+        var byFieldId = {};
+        var byFieldName = {};
+        if (generators && generators.length) {
+            generators.forEach(function (cfg) {
+                byFieldId[String(cfg.field_id)] = cfg;
+                byFieldName[cfg.field_name] = cfg;
+            });
+        }
+
+        var entries = [];
+        var i;
+
+        for (i = 0; i < fields.length; i++) {
+            var field = fields[i];
+            var fieldName = field.name;
+            var fieldPath = jsonBuilder.resolveFieldPath(field);
+            var cfg =
+                byFieldId[String(field.id)] || byFieldName[fieldName] || null;
+            var parsed = modeAndConfigFromGenerator(field, cfg);
+            var validation = gen.validateConfig(
+                parsed.mode,
+                parsed.config,
+                field.data_type
+            );
+
+            if (!validation.ok) {
+                return {
+                    ok: false,
+                    message: fieldName + ": " + validation.message,
+                };
+            }
+
+            // Unique key per schema so increment state does not collide across batch items.
+            var stateKey = String(schema.id) + ":" + fieldName;
+            var value = gen.generateValue(
+                stateKey,
+                parsed.mode,
+                parsed.config,
+                field.data_type
+            );
+
+            if (
+                value === undefined ||
+                (typeof value === "number" && Number.isNaN(value))
+            ) {
+                if (field.required) {
+                    return {
+                        ok: false,
+                        message: fieldName + ": Value is required.",
+                    };
+                }
+                continue;
+            }
+
+            entries.push({ path: fieldPath, value: value });
+        }
+
+        if (!entries.length) {
+            return {
+                ok: false,
+                message:
+                    (schema.name || "Schema") +
+                    ": could not generate any fields.",
+            };
+        }
+
+        return {
+            ok: true,
+            payload: jsonBuilder.buildNestedObject(entries),
+        };
+    }
+
+    function getSchemas() {
+        return schemas.slice();
+    }
+
+    function getSchemaById(id) {
+        return schemasById[String(id)] || null;
+    }
+
+    function getProfiles() {
+        return profiles.slice();
+    }
+
+    function findProfileForSchema(schemaId, endpointId) {
+        var sid = String(schemaId);
+        var eid =
+            endpointId !== undefined && endpointId !== null && endpointId !== ""
+                ? String(endpointId)
+                : null;
+        var matchAny = null;
+        var i;
+
+        for (i = 0; i < profiles.length; i++) {
+            var profile = profiles[i];
+            if (String(profile.schema_id) !== sid) {
+                continue;
+            }
+            if (eid !== null && String(profile.endpoint_id) === eid) {
+                return profile;
+            }
+            if (!matchAny) {
+                matchAny = profile;
+            }
+        }
+
+        return matchAny;
+    }
+
+    function setPreviewPayload(payload) {
+        if (payload && typeof payload === "object") {
+            setPreview(payload);
+        }
+    }
+
     function collectGeneratorConfigs() {
         var configs = [];
         var groups = fieldsContainer.querySelectorAll(".field-group");
@@ -827,6 +1059,12 @@
     window.IoTBuilder = {
         generatePayload: generatePayload,
         generateAndPreview: generateAndPreview,
+        generateFromSchema: generateFromSchema,
+        getSchemas: getSchemas,
+        getSchemaById: getSchemaById,
+        getProfiles: getProfiles,
+        findProfileForSchema: findProfileForSchema,
+        setPreviewPayload: setPreviewPayload,
         loadProfile: loadProfile,
     };
 })();

@@ -100,6 +100,18 @@
             return;
         }
 
+        if (
+            window.IoTBatchSend &&
+            typeof window.IoTBatchSend.isRunning === "function" &&
+            window.IoTBatchSend.isRunning()
+        ) {
+            api.showAlert(
+                "Batch Send is running. Cancel it before starting Auto Send.",
+                "warning"
+            );
+            return;
+        }
+
         if (!api.isConnected()) {
             api.showAlert("Not connected. Connect before starting Auto Send.", "warning");
             return;
