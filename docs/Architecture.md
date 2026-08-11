@@ -24,7 +24,7 @@ IoT Simulator is a **local-first IoT device simulator and testing tool**. It hel
               SQLite database
 ```
 
-**Important:** Django does **not** open outbound WebSocket connections. All live traffic uses the browser’s (or webview’s) native `WebSocket` API against the selected endpoint URL.
+**Important:** Interactive Builder traffic (Connect / Send / Batch) still uses the browser WebSocket. **Auto Send** runs as a Django background thread so it survives leaving the Builder page; stop it from Builder or the Profiles card.
 
 ## Components
 

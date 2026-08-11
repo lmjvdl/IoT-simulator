@@ -4,6 +4,7 @@
 Django>=5.0,<6.0
 Pillow>=10.0
 whitenoise>=6.6
+websocket-client>=1.7
 
 # Desktop packaging (optional for pure web development)
 pyinstaller>=6.0

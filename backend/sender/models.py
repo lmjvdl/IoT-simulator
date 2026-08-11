@@ -155,3 +155,41 @@ class FieldGeneratorConfig(models.Model):
                 f"step {self.step_value}"
             )
         return "—"
+
+
+class SimulationRun(models.Model):
+    """Persisted status for a background Auto Send bound to a Profile."""
+
+    class Status(models.TextChoices):
+        STOPPED = "stopped", "Stopped"
+        RUNNING = "running", "Running"
+        ERROR = "error", "Error"
+
+    profile = models.OneToOneField(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name="simulation",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.STOPPED,
+    )
+    interval_ms = models.PositiveIntegerField(default=1000)
+    generator_snapshot = models.JSONField(default=list, blank=True)
+    messages_sent = models.PositiveIntegerField(default=0)
+    last_error = models.TextField(blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    stopped_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return f"{self.profile.name} ({self.status})"
+
+    @property
+    def is_running(self) -> bool:
+        return self.status == self.Status.RUNNING

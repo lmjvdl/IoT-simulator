@@ -18,6 +18,9 @@
         <a href="{% url 'builder' %}?profile={{ profile.pk }}" class="btn btn-primary btn-icon">
             <i class="bi bi-tools" aria-hidden="true"></i> Open in Builder
         </a>
+        <a href="{% url 'profile_edit' profile.pk %}" class="btn btn-outline-secondary btn-icon">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+        </a>
         <a href="{% url 'profile_delete' profile.pk %}" class="btn btn-outline-danger btn-icon">
             <i class="bi bi-trash" aria-hidden="true"></i> Delete
         </a>

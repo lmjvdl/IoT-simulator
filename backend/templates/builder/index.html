@@ -16,127 +16,138 @@
 {{ endpoints_data|json_script:"endpoints-data" }}
 {{ schemas_data|json_script:"schemas-data" }}
 {{ profiles_data|json_script:"profiles-data" }}
+{{ simulations_data|json_script:"simulations-data" }}
 
 <div class="builder-grid">
-    <aside class="builder-stack builder-controls" aria-label="Connection controls">
-        {# —— Connection Panel —— #}
-        <section class="app-card builder-panel builder-panel--compact">
-            <div class="app-card-header">
-                <h2><i class="bi bi-plug me-1" aria-hidden="true"></i> Connection</h2>
-                <span id="connection-status" class="badge text-bg-secondary status-badge">Disconnected</span>
+    <aside class="builder-controls" aria-label="Builder controls">
+        <section class="app-card builder-controls-card">
+            <div class="app-card-header builder-controls-card-header">
+                <h2><i class="bi bi-sliders2-vertical me-1" aria-hidden="true"></i> Controls</h2>
             </div>
-            <div class="app-card-body">
-                <div class="builder-field">
-                    <label for="profile-select" class="form-label">Profile</label>
-                    <select id="profile-select" class="form-select form-select-sm" title="Optional — loads endpoint, schema, and generator settings.">
-                        <option value="">Select Profile</option>
-                        {% for profile in profiles %}
-                            <option value="{{ profile.pk }}">{{ profile.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
+            <div class="builder-controls-scroll">
+                {# —— Connection —— #}
+                <section class="builder-section">
+                    <div class="builder-section-header">
+                        <h3><i class="bi bi-plug me-1" aria-hidden="true"></i> Connection</h3>
+                        <span id="connection-status" class="badge text-bg-secondary status-badge">Disconnected</span>
+                    </div>
+                    <div class="builder-section-body">
+                        <div class="builder-field">
+                            <label for="profile-select" class="form-label">Profile</label>
+                            <select id="profile-select" class="form-select form-select-sm" title="Optional — loads endpoint, schema, and generator settings.">
+                                <option value="">Select Profile</option>
+                                {% for profile in profiles %}
+                                    <option value="{{ profile.pk }}">{{ profile.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-                <div class="builder-field">
-                    <label for="endpoint-select" class="form-label">Endpoint</label>
-                    <select id="endpoint-select" class="form-select form-select-sm">
-                        <option value="">Select Endpoint</option>
-                        {% for endpoint in endpoints %}
-                            <option value="{{ endpoint.pk }}">{{ endpoint.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
+                        <div class="builder-field">
+                            <label for="endpoint-select" class="form-label">Endpoint</label>
+                            <select id="endpoint-select" class="form-select form-select-sm">
+                                <option value="">Select Endpoint</option>
+                                {% for endpoint in endpoints %}
+                                    <option value="{{ endpoint.pk }}">{{ endpoint.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-                <div class="connection-actions">
-                    <button type="button" id="connect-btn" class="btn btn-success btn-sm btn-icon">
-                        <i class="bi bi-broadcast" aria-hidden="true"></i> Connect
-                    </button>
-                    <button type="button" id="disconnect-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
-                        <i class="bi bi-x-circle" aria-hidden="true"></i> Disconnect
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        {# —— Schema Panel —— #}
-        <section class="app-card builder-panel builder-panel--compact">
-            <div class="app-card-header">
-                <h2><i class="bi bi-braces me-1" aria-hidden="true"></i> Schema</h2>
-            </div>
-            <div class="app-card-body">
-                <div class="builder-field builder-field--last">
-                    <label for="schema-select" class="form-label">Current Schema</label>
-                    <select id="schema-select" class="form-select form-select-sm" title="Fields below update when the schema changes.">
-                        <option value="">Select Schema</option>
-                        {% for schema in schemas %}
-                            <option value="{{ schema.pk }}">{{ schema.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        {# —— Auto Send —— #}
-        <section class="app-card builder-panel builder-panel--compact">
-            <div class="app-card-header">
-                <h2><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Auto Send</h2>
-                <span id="auto-send-status" class="badge text-bg-secondary status-badge">Stopped</span>
-            </div>
-            <div class="app-card-body">
-                <div class="builder-field builder-field--inline">
-                    <label for="auto-send-interval" class="form-label">Interval (ms)</label>
-                    <input type="number" id="auto-send-interval" class="form-control form-control-sm" value="1000" min="1" step="1" title="How often a fresh payload is generated and sent.">
-                </div>
-
-                <div class="connection-actions">
-                    <button type="button" id="auto-send-start-btn" class="btn btn-success btn-sm btn-icon">
-                        <i class="bi bi-play-fill" aria-hidden="true"></i> Start
-                    </button>
-                    <button type="button" id="auto-send-stop-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
-                        <i class="bi bi-stop-fill" aria-hidden="true"></i> Stop
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        {# —— Batch Send —— #}
-        <section class="app-card builder-panel builder-panel--compact">
-            <div class="app-card-header">
-                <h2><i class="bi bi-collection" aria-hidden="true"></i> Batch Send</h2>
-                <span id="batch-send-status" class="badge text-bg-secondary status-badge">Idle</span>
-            </div>
-            <div class="app-card-body">
-                <div class="builder-field">
-                    <div class="batch-schema-toolbar">
-                        <span class="form-label mb-0">Schemas</span>
-                        <div class="batch-schema-toolbar-actions">
-                            <button type="button" id="batch-select-all-btn" class="btn btn-link btn-sm batch-link-btn">All</button>
-                            <button type="button" id="batch-clear-btn" class="btn btn-link btn-sm batch-link-btn">Clear</button>
+                        <div class="connection-actions">
+                            <button type="button" id="connect-btn" class="btn btn-success btn-sm btn-icon">
+                                <i class="bi bi-broadcast" aria-hidden="true"></i> Connect
+                            </button>
+                            <button type="button" id="disconnect-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
+                                <i class="bi bi-x-circle" aria-hidden="true"></i> Disconnect
+                            </button>
                         </div>
                     </div>
-                    <div id="batch-schema-list" class="batch-schema-list" role="group" aria-label="Schemas to send"></div>
-                    <div id="batch-selection-count" class="form-text batch-selection-count">0 selected</div>
-                </div>
+                </section>
 
-                <div class="builder-field builder-field--inline">
-                    <label for="batch-send-delay" class="form-label">Delay (ms)</label>
-                    <input type="number" id="batch-send-delay" class="form-control form-control-sm" value="100" min="0" step="1" title="Pause between each schema payload. Use 0 for back-to-back sends.">
-                </div>
-
-                <div id="batch-send-progress" class="batch-send-progress d-none" aria-live="polite">
-                    <div class="batch-progress-track" aria-hidden="true">
-                        <div id="batch-progress-bar" class="batch-progress-bar"></div>
+                {# —— Schema —— #}
+                <section class="builder-section">
+                    <div class="builder-section-header">
+                        <h3><i class="bi bi-braces me-1" aria-hidden="true"></i> Schema</h3>
                     </div>
-                    <div id="batch-progress-label" class="batch-progress-label">0 / 0</div>
-                </div>
+                    <div class="builder-section-body">
+                        <div class="builder-field builder-field--last">
+                            <label for="schema-select" class="form-label">Current Schema</label>
+                            <select id="schema-select" class="form-select form-select-sm" title="Fields below update when the schema changes.">
+                                <option value="">Select Schema</option>
+                                {% for schema in schemas %}
+                                    <option value="{{ schema.pk }}">{{ schema.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </section>
 
-                <div class="connection-actions">
-                    <button type="button" id="batch-send-start-btn" class="btn btn-primary btn-sm btn-icon">
-                        <i class="bi bi-send-check" aria-hidden="true"></i> Send All
-                    </button>
-                    <button type="button" id="batch-send-cancel-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
-                        <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
-                    </button>
-                </div>
+                {# —— Auto Send —— #}
+                <section class="builder-section">
+                    <div class="builder-section-header">
+                        <h3><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Auto Send</h3>
+                        <span id="auto-send-status" class="badge text-bg-secondary status-badge">Stopped</span>
+                    </div>
+                    <div class="builder-section-body">
+                        <div class="builder-field builder-field--inline">
+                            <label for="auto-send-interval" class="form-label">Interval (ms)</label>
+                            <input type="number" id="auto-send-interval" class="form-control form-control-sm" value="1000" min="1" step="1" title="How often a fresh payload is generated and sent.">
+                        </div>
+
+                        <div class="connection-actions">
+                            <button type="button" id="auto-send-start-btn" class="btn btn-success btn-sm btn-icon">
+                                <i class="bi bi-play-fill" aria-hidden="true"></i> Start
+                            </button>
+                            <button type="button" id="auto-send-stop-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
+                                <i class="bi bi-stop-fill" aria-hidden="true"></i> Stop
+                            </button>
+                        </div>
+                        <p id="auto-send-background-hint" class="form-text auto-send-background-hint d-none mb-0">
+                            Running in the background — leaving Builder will not stop it. Stop here or from the profile card.
+                        </p>
+                    </div>
+                </section>
+
+                {# —— Batch Send —— #}
+                <section class="builder-section">
+                    <div class="builder-section-header">
+                        <h3><i class="bi bi-collection me-1" aria-hidden="true"></i> Batch Send</h3>
+                        <span id="batch-send-status" class="badge text-bg-secondary status-badge">Idle</span>
+                    </div>
+                    <div class="builder-section-body">
+                        <div class="builder-field">
+                            <div class="batch-schema-toolbar">
+                                <span class="form-label mb-0">Schemas</span>
+                                <div class="batch-schema-toolbar-actions">
+                                    <button type="button" id="batch-select-all-btn" class="btn btn-link btn-sm batch-link-btn">All</button>
+                                    <button type="button" id="batch-clear-btn" class="btn btn-link btn-sm batch-link-btn">Clear</button>
+                                </div>
+                            </div>
+                            <div id="batch-schema-list" class="batch-schema-list" role="group" aria-label="Schemas to send"></div>
+                            <div id="batch-selection-count" class="form-text batch-selection-count">0 selected</div>
+                        </div>
+
+                        <div class="builder-field builder-field--inline">
+                            <label for="batch-send-delay" class="form-label">Delay (ms)</label>
+                            <input type="number" id="batch-send-delay" class="form-control form-control-sm" value="100" min="0" step="1" title="Pause between each schema payload. Use 0 for back-to-back sends.">
+                        </div>
+
+                        <div id="batch-send-progress" class="batch-send-progress d-none" aria-live="polite">
+                            <div class="batch-progress-track" aria-hidden="true">
+                                <div id="batch-progress-bar" class="batch-progress-bar"></div>
+                            </div>
+                            <div id="batch-progress-label" class="batch-progress-label">0 / 0</div>
+                        </div>
+
+                        <div class="connection-actions">
+                            <button type="button" id="batch-send-start-btn" class="btn btn-primary btn-sm btn-icon">
+                                <i class="bi bi-send-check" aria-hidden="true"></i> Send All
+                            </button>
+                            <button type="button" id="batch-send-cancel-btn" class="btn btn-outline-secondary btn-sm btn-icon" disabled>
+                                <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </section>
             </div>
         </section>
     </aside>
@@ -175,6 +186,9 @@
                     <button type="button" id="send-btn" class="btn btn-primary btn-icon">
                         <i class="bi bi-send" aria-hidden="true"></i> Send
                     </button>
+                    <button type="button" id="update-profile-btn" class="btn btn-outline-secondary btn-icon" disabled title="Select a profile to overwrite it with the current settings.">
+                        <i class="bi bi-bookmark-check" aria-hidden="true"></i> Update Profile
+                    </button>
                     <button type="button" id="save-profile-btn" class="btn btn-outline-primary btn-icon">
                         <i class="bi bi-bookmark-plus" aria-hidden="true"></i> Save As Profile
                     </button>
@@ -203,6 +217,16 @@
     <input type="hidden" name="endpoint" id="save-profile-endpoint">
     <input type="hidden" name="schema" id="save-profile-schema">
     <input type="hidden" name="configs_json" id="save-profile-configs">
+</form>
+
+{# Hidden form used by Update Profile (action set to ProfileUpdateView). #}
+<form id="update-profile-form" method="post" action="" class="d-none" data-action-template="{% url 'profile_edit' 0 %}">
+    {% csrf_token %}
+    <input type="hidden" name="name" id="update-profile-name">
+    <input type="hidden" name="description" id="update-profile-description">
+    <input type="hidden" name="endpoint" id="update-profile-endpoint">
+    <input type="hidden" name="schema" id="update-profile-schema">
+    <input type="hidden" name="configs_json" id="update-profile-configs">
 </form>
 
 <div class="modal fade" id="save-profile-modal" tabindex="-1" aria-labelledby="save-profile-modal-label" aria-hidden="true">

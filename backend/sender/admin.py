@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Endpoint, Field, FieldGeneratorConfig, Profile, Schema
+from .models import (
+    Endpoint,
+    Field,
+    FieldGeneratorConfig,
+    Profile,
+    Schema,
+    SimulationRun,
+)
 
 
 @admin.register(Endpoint)
@@ -85,3 +92,27 @@ class FieldGeneratorConfigAdmin(admin.ModelAdmin):
     search_fields = ("profile__name", "field__name")
     list_filter = ("mode", "profile", "field__schema")
     autocomplete_fields = ("profile", "field")
+
+
+@admin.register(SimulationRun)
+class SimulationRunAdmin(admin.ModelAdmin):
+    list_display = (
+        "profile",
+        "status",
+        "interval_ms",
+        "messages_sent",
+        "started_at",
+        "stopped_at",
+        "updated_at",
+    )
+    list_filter = ("status",)
+    search_fields = ("profile__name", "last_error")
+    readonly_fields = (
+        "messages_sent",
+        "last_error",
+        "started_at",
+        "stopped_at",
+        "created_at",
+        "updated_at",
+        "generator_snapshot",
+    )

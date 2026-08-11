@@ -54,9 +54,34 @@ urlpatterns = [
     path("profiles/create/", views.ProfileCreateView.as_view(), name="profile_create"),
     path("profiles/<int:pk>/", views.ProfileDetailView.as_view(), name="profile_detail"),
     path(
+        "profiles/<int:pk>/edit/",
+        views.ProfileUpdateView.as_view(),
+        name="profile_edit",
+    ),
+    path(
         "profiles/<int:pk>/delete/",
         views.ProfileDeleteView.as_view(),
         name="profile_delete",
+    ),
+    path(
+        "profiles/<int:pk>/simulate/start/",
+        views.ProfileSimulationStartView.as_view(),
+        name="profile_simulate_start",
+    ),
+    path(
+        "profiles/<int:pk>/simulate/stop/",
+        views.ProfileSimulationStopView.as_view(),
+        name="profile_simulate_stop",
+    ),
+    path(
+        "profiles/<int:pk>/simulate/status/",
+        views.ProfileSimulationStatusView.as_view(),
+        name="profile_simulate_status",
+    ),
+    path(
+        "simulations/",
+        views.SimulationStatusListView.as_view(),
+        name="simulation_list",
     ),
     path("builder/", views.BuilderView.as_view(), name="builder"),
 ]

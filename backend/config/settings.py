@@ -135,7 +135,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "sender",
+    "sender.apps.SenderConfig",
 ]
 
 MIDDLEWARE = [
@@ -176,10 +176,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database — SQLite in DATA_DIR so desktop updates keep user data
 # ---------------------------------------------------------------------------
 
+# Prefer WAL so background simulation threads and request threads coexist on SQLite.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": DATA_DIR / "db.sqlite3",
+        "OPTIONS": {
+            "timeout": 20,
+        },
     }
 }
 

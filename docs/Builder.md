@@ -24,6 +24,11 @@ Selecting a **Profile** loads:
 
 You can still override endpoint or schema after loading a profile.
 
+From Builder you can:
+
+- **Update Profile** — overwrite the selected profile with the current endpoint, schema, and generator settings
+- **Save As Profile** — create a new profile under a new name
+
 ## Generator modes
 
 | Mode | Behavior |
@@ -53,12 +58,16 @@ Validation runs in the browser before send. Out-of-range numeric values and miss
 
 ## Auto Send
 
-1. Connect to an endpoint
+1. Select a **Profile** (required — background runs are bound to a profile)
 2. Set interval in milliseconds (for example `1000`)
-3. Click **Start**
-4. Click **Stop** to cancel
+3. Click **Start** — Django opens the WebSocket and keeps sending in a background thread
+4. Leave Builder anytime; the simulation keeps running until you stop it
+5. Click **Stop** in Builder, or **Stop** on the profile card in Profiles
 
-Each tick regenerates a fresh payload (so random / increment values advance) and sends it.
+Each tick regenerates a fresh payload (so random / increment values advance) and sends it from the server. You do not need the browser Connect button for Auto Send.
+
+While Builder stays open, the Console polls live background logs (`Connecting`, `SENT #N`, inbound `MESSAGE` replies from the endpoint, and errors) and updates the payload preview from the latest send.
+
 
 ## Batch Send
 

@@ -20,6 +20,8 @@
     );
     var saveProfileConfirmBtn = document.getElementById("save-profile-confirm-btn");
     var saveProfileError = document.getElementById("save-profile-error");
+    var updateProfileBtn = document.getElementById("update-profile-btn");
+    var updateProfileForm = document.getElementById("update-profile-form");
 
     if (!schemasDataEl || !schemaSelect || !fieldsContainer || !payloadForm) {
         return;
@@ -185,10 +187,44 @@
         }
     }
 
+    /**
+     * Resolve numeric min/max for form defaults.
+     * Uses schema bounds when present; otherwise 0 / 100 (matches server defaults).
+     * Ensures min <= max when only one bound is defined on the schema.
+     */
+    function numericRangeDefaults(field) {
+        var hasMin =
+            field.min_value !== null && field.min_value !== undefined;
+        var hasMax =
+            field.max_value !== null && field.max_value !== undefined;
+        var min = hasMin ? Number(field.min_value) : 0;
+        var max = hasMax ? Number(field.max_value) : 100;
+
+        if (hasMin && !hasMax && max < min) {
+            max = min + 100;
+        }
+        if (hasMax && !hasMin && min > max) {
+            min = max > 100 ? max - 100 : 0;
+            if (min > max) {
+                min = max;
+            }
+        }
+        if (hasMin && hasMax && min > max) {
+            // Schema is misconfigured; keep both values but swap so Generate works.
+            var tmp = min;
+            min = max;
+            max = tmp;
+        }
+
+        return { min: min, max: max };
+    }
+
     function createNumericField(field) {
         var shell = createFieldCardShell(field);
         var wrapper = shell.wrapper;
         var body = shell.body;
+        var range = numericRangeDefaults(field);
+        var fixedDefault = range.min;
 
         var modeSelect = document.createElement("select");
         modeSelect.className = "form-select field-mode";
@@ -209,7 +245,8 @@
         fixedControls.className = "field-fixed-controls";
         var valueInput = createNumberInput(
             "field-value",
-            field.data_type === "integer" ? "1" : "any"
+            field.data_type === "integer" ? "1" : "any",
+            fixedDefault
         );
         valueInput.id = "field-" + field.name;
         if (field.required) {
@@ -232,13 +269,13 @@
         randomControls.appendChild(
             createLabeledInput(
                 "Min",
-                createNumberInput("field-min-random", stepAttr, field.min_value)
+                createNumberInput("field-min-random", stepAttr, range.min)
             )
         );
         randomControls.appendChild(
             createLabeledInput(
                 "Max",
-                createNumberInput("field-max-random", stepAttr, field.max_value)
+                createNumberInput("field-max-random", stepAttr, range.max)
             )
         );
         body.appendChild(randomControls);
@@ -249,23 +286,19 @@
         incrementControls.appendChild(
             createLabeledInput(
                 "Min",
-                createNumberInput("field-min-increment", stepAttr, field.min_value)
+                createNumberInput("field-min-increment", stepAttr, range.min)
             )
         );
         incrementControls.appendChild(
             createLabeledInput(
                 "Max",
-                createNumberInput("field-max-increment", stepAttr, field.max_value)
+                createNumberInput("field-max-increment", stepAttr, range.max)
             )
         );
         incrementControls.appendChild(
             createLabeledInput(
                 "Step",
-                createNumberInput(
-                    "field-step",
-                    stepAttr,
-                    field.data_type === "integer" ? 1 : 1
-                )
+                createNumberInput("field-step", stepAttr, 1)
             )
         );
         body.appendChild(incrementControls);
@@ -318,10 +351,15 @@
             falseOption.value = "false";
             falseOption.textContent = "False";
             input.appendChild(falseOption);
+
+            // Default to True so Generate works without extra clicks.
+            input.value = "true";
         } else {
             input = document.createElement("input");
             input.type = "text";
             input.className = "form-control field-value";
+            // Default string value to the field name.
+            input.value = field.name || "value";
         }
 
         input.id = "field-" + field.name;
@@ -378,6 +416,26 @@
         return createFixedOnlyField(field);
     }
 
+    /**
+     * Apply type-based defaults to a freshly rendered field card
+     * (mode + values). Profile configs overwrite these later.
+     */
+    function applyFieldDefaults(wrapper, field) {
+        var parsed = defaultModeAndConfig(field);
+        var cfg = {
+            mode: parsed.mode,
+            fixed_value:
+                parsed.config.value !== undefined ? parsed.config.value : "",
+            minimum_value:
+                parsed.config.min !== undefined ? parsed.config.min : null,
+            maximum_value:
+                parsed.config.max !== undefined ? parsed.config.max : null,
+            step_value:
+                parsed.config.step !== undefined ? parsed.config.step : null,
+        };
+        applyGeneratorConfig(wrapper, cfg);
+    }
+
     function renderFields(fields) {
         fieldsContainer.innerHTML = "";
         hideAlert();
@@ -392,7 +450,9 @@
         }
 
         fields.forEach(function (field) {
-            fieldsContainer.appendChild(createField(field));
+            var wrapper = createField(field);
+            fieldsContainer.appendChild(wrapper);
+            applyFieldDefaults(wrapper, field);
         });
     }
 
@@ -503,6 +563,15 @@
             return;
         }
         profileSelect.value = "";
+        syncUpdateProfileButton();
+    }
+
+    function syncUpdateProfileButton() {
+        if (!updateProfileBtn) {
+            return;
+        }
+        var hasProfile = Boolean(profileSelect && profileSelect.value);
+        updateProfileBtn.disabled = !hasProfile;
     }
 
     function readFieldConfig(wrapper) {
@@ -627,7 +696,7 @@
 
     /**
      * Build a default generator mode/config for a field when no profile config exists.
-     * Prefers random ranges from schema min/max so batch sends stay realistic.
+     * Prefers random ranges (schema min/max, else 0–100) so Generate / Batch work immediately.
      */
     function defaultModeAndConfig(field) {
         var dataType = field.data_type;
@@ -640,48 +709,25 @@
         }
 
         if (gen.isNumericType(dataType)) {
-            var hasMin =
-                field.min_value !== null && field.min_value !== undefined;
-            var hasMax =
-                field.max_value !== null && field.max_value !== undefined;
-
-            if (hasMin && hasMax) {
-                return {
-                    mode: "random",
-                    config: {
-                        min: field.min_value,
-                        max: field.max_value,
-                    },
-                };
-            }
-
-            if (field.required) {
-                return {
-                    mode: "fixed",
-                    config: {
-                        value: hasMin ? field.min_value : 0,
-                    },
-                };
-            }
-
-            return { mode: "fixed", config: { value: "" } };
+            var range = numericRangeDefaults(field);
+            return {
+                mode: "random",
+                config: {
+                    min: range.min,
+                    max: range.max,
+                },
+            };
         }
 
         if (dataType === "boolean") {
-            if (field.required) {
-                return { mode: "fixed", config: { value: "true" } };
-            }
-            return { mode: "fixed", config: { value: "" } };
+            return { mode: "fixed", config: { value: "true" } };
         }
 
         // string (and any other non-numeric type)
-        if (field.required) {
-            return {
-                mode: "fixed",
-                config: { value: field.name || "value" },
-            };
-        }
-        return { mode: "fixed", config: { value: "" } };
+        return {
+            mode: "fixed",
+            config: { value: field.name || "value" },
+        };
     }
 
     function modeAndConfigFromGenerator(field, cfg) {
@@ -977,6 +1023,54 @@
         saveProfileForm.submit();
     }
 
+    function submitUpdateProfile() {
+        if (!updateProfileForm || !profileSelect || !profileSelect.value) {
+            showAlert("Please select a profile to update.");
+            return;
+        }
+
+        if (!endpointSelect || !endpointSelect.value) {
+            showAlert("Please select an endpoint before updating a profile.");
+            return;
+        }
+
+        if (!schemaSelect.value) {
+            showAlert("Please select a schema before updating a profile.");
+            return;
+        }
+
+        var profile = profilesById[profileSelect.value];
+        if (!profile) {
+            showAlert("Selected profile could not be found.");
+            return;
+        }
+
+        var collected = collectGeneratorConfigs();
+        if (!collected.ok) {
+            showAlert(collected.message);
+            return;
+        }
+
+        var actionTemplate =
+            updateProfileForm.getAttribute("data-action-template") || "";
+        updateProfileForm.action = actionTemplate.replace(
+            /\/0\/edit\/?$/,
+            "/" + profile.id + "/edit/"
+        );
+
+        document.getElementById("update-profile-name").value = profile.name;
+        document.getElementById("update-profile-description").value =
+            profile.description || "";
+        document.getElementById("update-profile-endpoint").value =
+            endpointSelect.value;
+        document.getElementById("update-profile-schema").value = schemaSelect.value;
+        document.getElementById("update-profile-configs").value = JSON.stringify(
+            collected.configs
+        );
+
+        updateProfileForm.submit();
+    }
+
     schemaSelect.addEventListener("change", function () {
         clearProfileSelection();
         var schema = schemasById[schemaSelect.value];
@@ -1002,6 +1096,7 @@
     if (profileSelect) {
         profileSelect.addEventListener("change", function () {
             var profile = profilesById[profileSelect.value];
+            syncUpdateProfileButton();
             if (!profile) {
                 return;
             }
@@ -1012,6 +1107,13 @@
     generateBtn.addEventListener("click", function () {
         generateAndPreview();
     });
+
+    if (updateProfileBtn) {
+        updateProfileBtn.addEventListener("click", function () {
+            hideAlert();
+            submitUpdateProfile();
+        });
+    }
 
     if (saveProfileBtn) {
         saveProfileBtn.addEventListener("click", function () {
@@ -1055,6 +1157,7 @@
         profileSelect.value = profileParam;
         loadProfile(profilesById[profileParam]);
     }
+    syncUpdateProfileButton();
 
     window.IoTBuilder = {
         generatePayload: generatePayload,
@@ -1066,5 +1169,6 @@
         findProfileForSchema: findProfileForSchema,
         setPreviewPayload: setPreviewPayload,
         loadProfile: loadProfile,
+        collectGeneratorConfigs: collectGeneratorConfigs,
     };
 })();

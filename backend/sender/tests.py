@@ -1,8 +1,9 @@
 import json
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase
+from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
+from unittest.mock import MagicMock, patch
 
 from sender.models import Endpoint, Field, FieldGeneratorConfig, Profile, Schema
 from sender.utils.schema_export import schema_to_dict
@@ -323,3 +324,358 @@ class SchemaPreviewTests(TestCase):
         self.assertContains(response, "Payload Preview")
         self.assertContains(response, "json-bool")
         self.assertContains(response, 'data-preview-path="flag"')
+
+
+class ProfileUpdateTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.endpoint = Endpoint.objects.create(
+            name="Local",
+            url="ws://localhost:8000/ws/",
+        )
+        self.endpoint_b = Endpoint.objects.create(
+            name="Staging",
+            url="ws://staging.example/ws/",
+        )
+        self.schema = Schema.objects.create(name="Device", description="")
+        self.schema_b = Schema.objects.create(name="Other", description="")
+        self.field = Field.objects.create(
+            schema=self.schema,
+            name="temperature",
+            path="temperature",
+            data_type=Field.DataType.NUMBER,
+            min_value=0,
+            max_value=100,
+            required=True,
+        )
+        self.profile = Profile.objects.create(
+            name="Boiler Profile",
+            description="Original",
+            endpoint=self.endpoint,
+            schema=self.schema,
+        )
+        FieldGeneratorConfig.objects.create(
+            profile=self.profile,
+            field=self.field,
+            mode=FieldGeneratorConfig.Mode.FIXED,
+            fixed_value="42",
+        )
+
+    def test_edit_form_renders(self):
+        response = self.client.get(
+            reverse("profile_edit", kwargs={"pk": self.profile.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Edit Profile")
+        self.assertContains(response, self.profile.name)
+
+    def test_update_identity_preserves_generators(self):
+        response = self.client.post(
+            reverse("profile_edit", kwargs={"pk": self.profile.pk}),
+            {
+                "name": "Boiler Profile Renamed",
+                "description": "Updated notes",
+                "endpoint": self.endpoint_b.pk,
+                "schema": self.schema.pk,
+                "configs_json": "",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.name, "Boiler Profile Renamed")
+        self.assertEqual(self.profile.description, "Updated notes")
+        self.assertEqual(self.profile.endpoint_id, self.endpoint_b.pk)
+        self.assertEqual(self.profile.generator_configs.count(), 1)
+        self.assertEqual(
+            self.profile.generator_configs.get().fixed_value,
+            "42",
+        )
+
+    def test_update_replaces_generator_configs(self):
+        configs = [
+            {
+                "field_id": self.field.pk,
+                "mode": "random",
+                "fixed_value": "",
+                "minimum_value": 10,
+                "maximum_value": 20,
+                "step_value": None,
+            }
+        ]
+        response = self.client.post(
+            reverse("profile_edit", kwargs={"pk": self.profile.pk}),
+            {
+                "name": self.profile.name,
+                "description": self.profile.description,
+                "endpoint": self.endpoint.pk,
+                "schema": self.schema.pk,
+                "configs_json": json.dumps(configs),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        cfg = self.profile.generator_configs.get()
+        self.assertEqual(cfg.mode, FieldGeneratorConfig.Mode.RANDOM)
+        self.assertEqual(cfg.minimum_value, 10)
+        self.assertEqual(cfg.maximum_value, 20)
+
+    def test_schema_change_clears_stale_generators(self):
+        response = self.client.post(
+            reverse("profile_edit", kwargs={"pk": self.profile.pk}),
+            {
+                "name": self.profile.name,
+                "description": self.profile.description,
+                "endpoint": self.endpoint.pk,
+                "schema": self.schema_b.pk,
+                "configs_json": "",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.schema_id, self.schema_b.pk)
+        self.assertEqual(self.profile.generator_configs.count(), 0)
+
+    def test_detail_and_list_include_edit_links(self):
+        detail = self.client.get(
+            reverse("profile_detail", kwargs={"pk": self.profile.pk})
+        )
+        listing = self.client.get(reverse("profile_list"))
+        edit_url = reverse("profile_edit", kwargs={"pk": self.profile.pk})
+        self.assertContains(detail, edit_url)
+        self.assertContains(listing, edit_url)
+
+
+class PayloadGeneratorTests(TestCase):
+    def test_nested_payload_and_increment(self):
+        from sender.utils.payload_generator import (
+            IncrementState,
+            build_payload_from_snapshot,
+        )
+
+        schema = Schema.objects.create(name="Gen", description="")
+        field = Field.objects.create(
+            schema=schema,
+            name="temperature",
+            path="sensors.temperature.value",
+            data_type=Field.DataType.INTEGER,
+            min_value=0,
+            max_value=100,
+            required=True,
+        )
+        snapshot = [
+            {
+                "field_id": field.pk,
+                "mode": "increment",
+                "fixed_value": "",
+                "minimum_value": 10,
+                "maximum_value": 12,
+                "step_value": 1,
+            }
+        ]
+        state = IncrementState()
+        first = build_payload_from_snapshot([field], snapshot, state)
+        second = build_payload_from_snapshot([field], snapshot, state)
+        self.assertEqual(first["sensors"]["temperature"]["value"], 10)
+        self.assertEqual(second["sensors"]["temperature"]["value"], 11)
+
+
+class BackgroundSimulationApiTests(TransactionTestCase):
+    def setUp(self):
+        from sender.simulation import manager as simulation_manager
+
+        self.manager = simulation_manager
+        self.manager.stop_all()
+        self.client = Client()
+        self.endpoint = Endpoint.objects.create(
+            name="Local",
+            url="ws://127.0.0.1:9/does-not-exist",
+        )
+        self.schema = Schema.objects.create(name="Device", description="")
+        self.field = Field.objects.create(
+            schema=self.schema,
+            name="temperature",
+            path="temperature",
+            data_type=Field.DataType.NUMBER,
+            min_value=0,
+            max_value=100,
+            required=True,
+        )
+        self.profile = Profile.objects.create(
+            name="Sim Profile",
+            endpoint=self.endpoint,
+            schema=self.schema,
+        )
+        FieldGeneratorConfig.objects.create(
+            profile=self.profile,
+            field=self.field,
+            mode=FieldGeneratorConfig.Mode.FIXED,
+            fixed_value="21.5",
+        )
+
+        self._fake_ws = MagicMock()
+        # Default: no inbound frames (timeout), so recv thread idle-polls cleanly.
+        from websocket import WebSocketTimeoutException
+
+        self._fake_ws.recv.side_effect = WebSocketTimeoutException()
+        self._ws_patcher = patch(
+            "websocket.create_connection",
+            return_value=self._fake_ws,
+        )
+        self._ws_patcher.start()
+
+    def tearDown(self):
+        self.manager.stop(self.profile.pk)
+        self.manager.stop_all()
+        self._ws_patcher.stop()
+
+    def test_start_requires_positive_interval(self):
+        response = self.client.post(
+            reverse("profile_simulate_start", kwargs={"pk": self.profile.pk}),
+            data=json.dumps({"interval_ms": 0}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_start_and_stop_updates_status(self):
+        import time
+
+        start = self.client.post(
+            reverse("profile_simulate_start", kwargs={"pk": self.profile.pk}),
+            data=json.dumps(
+                {
+                    "interval_ms": 5000,
+                    "generators": [
+                        {
+                            "field_id": self.field.pk,
+                            "mode": "fixed",
+                            "fixed_value": "21.5",
+                            "minimum_value": None,
+                            "maximum_value": None,
+                            "step_value": None,
+                        }
+                    ],
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(start.status_code, 200, start.content)
+        payload = start.json()
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["is_running"])
+
+        # Allow the worker thread to open the mocked socket.
+        time.sleep(0.2)
+        self.assertTrue(self.manager.is_running(self.profile.pk))
+
+        status = self.client.get(
+            reverse("profile_simulate_status", kwargs={"pk": self.profile.pk})
+        )
+        self.assertTrue(status.json()["is_running"])
+
+        listing = self.client.get(reverse("profile_list"))
+        self.assertContains(listing, "Stop")
+        self.assertContains(listing, "Running")
+
+        stop = self.client.post(
+            reverse("profile_simulate_stop", kwargs={"pk": self.profile.pk}),
+            data="{}",
+            content_type="application/json",
+        )
+        self.assertEqual(stop.status_code, 200)
+        self.assertFalse(stop.json()["is_running"])
+        self.assertFalse(self.manager.is_running(self.profile.pk))
+
+    def test_status_returns_live_logs(self):
+        import time
+
+        start = self.client.post(
+            reverse("profile_simulate_start", kwargs={"pk": self.profile.pk}),
+            data=json.dumps({"interval_ms": 200}),
+            content_type="application/json",
+        )
+        self.assertEqual(start.status_code, 200)
+
+        logs = []
+        for _ in range(20):
+            time.sleep(0.15)
+            status = self.client.get(
+                reverse("profile_simulate_status", kwargs={"pk": self.profile.pk})
+                + "?after=0"
+            )
+            payload = status.json()
+            self.assertTrue(payload["ok"])
+            logs = payload.get("logs") or []
+            if any(entry.get("kind") == "sent" for entry in logs):
+                break
+
+        self.assertTrue(
+            any(entry.get("kind") == "sent" for entry in logs),
+            f"Expected SENT logs, got: {logs}",
+        )
+        self.assertGreater(payload["messages_sent"], 0)
+
+        # Incremental fetch should only return newer entries.
+        last_id = payload["last_log_id"]
+        time.sleep(0.35)
+        status2 = self.client.get(
+            reverse("profile_simulate_status", kwargs={"pk": self.profile.pk})
+            + f"?after={last_id}"
+        )
+        newer = status2.json().get("logs") or []
+        self.assertTrue(all(entry["id"] > last_id for entry in newer))
+
+    def test_status_includes_recipient_messages(self):
+        import time
+        from websocket import WebSocketTimeoutException
+
+        def recv_loop_side_effect():
+            if not hasattr(recv_loop_side_effect, "done"):
+                recv_loop_side_effect.done = False
+            if not recv_loop_side_effect.done:
+                recv_loop_side_effect.done = True
+                return '{"ack":true,"id":1}'
+            raise WebSocketTimeoutException()
+
+        self._fake_ws.recv.side_effect = recv_loop_side_effect
+
+        start = self.client.post(
+            reverse("profile_simulate_start", kwargs={"pk": self.profile.pk}),
+            data=json.dumps({"interval_ms": 500}),
+            content_type="application/json",
+        )
+        self.assertEqual(start.status_code, 200)
+
+        found = False
+        for _ in range(20):
+            time.sleep(0.1)
+            status = self.client.get(
+                reverse("profile_simulate_status", kwargs={"pk": self.profile.pk})
+                + "?after=0"
+            )
+            logs = status.json().get("logs") or []
+            if any(
+                entry.get("kind") == "recv" and "MESSAGE" in (entry.get("text") or "")
+                for entry in logs
+            ):
+                found = True
+                break
+
+        self.assertTrue(found, "Expected MESSAGE log from recipient reply")
+
+    def test_duplicate_start_returns_conflict(self):
+        import time
+
+        url = reverse("profile_simulate_start", kwargs={"pk": self.profile.pk})
+        first = self.client.post(
+            url,
+            data=json.dumps({"interval_ms": 5000}),
+            content_type="application/json",
+        )
+        self.assertEqual(first.status_code, 200)
+        time.sleep(0.2)
+        second = self.client.post(
+            url,
+            data=json.dumps({"interval_ms": 5000}),
+            content_type="application/json",
+        )
+        self.assertEqual(second.status_code, 409)
+
