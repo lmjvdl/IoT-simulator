@@ -21,10 +21,10 @@ case "$SERVICE" in
     # python3 manage.py checksysteminits
 
     # if [ "$DEBUG" = "True" ]; then
-    #   exec uvicorn solar_monitoring.asgi:application --host 0.0.0.0 --port 8000 --reload
-    #   # uvicorn solar_monitoring.asgi:application --host 0.0.0.0 --port 8000 --reload
+    #   exec uvicorn simulator.asgi:application --host 0.0.0.0 --port 8000 --reload
+    #   # uvicorn simulator.asgi:application --host 0.0.0.0 --port 8000 --reload
     # else
-    #   exec uvicorn solar_monitoring.asgi:application --host 0.0.0.0 --port 8000
+    #   exec uvicorn simulator.asgi:application --host 0.0.0.0 --port 8000
     # fi
 
     python3 manage.py runserver 0.0.0.0:8000
@@ -32,14 +32,14 @@ case "$SERVICE" in
 
   celery-worker)
     echo "=== Running SERVICE: celery-worker instance name: ${INSTANCE_NAME} ==="
-    exec celery -A solar_monitoring worker \
+    exec celery -A simulator worker \
         --loglevel=info \
         -n "${INSTANCE_NAME}@%h"
     ;;
 
   celery-beat)
     echo "=== Running SERVICE: celery-beat instance name: ${INSTANCE_NAME} ==="
-    exec celery -A solar_monitoring beat \
+    exec celery -A simulator beat \
         --loglevel=info
     ;;
 

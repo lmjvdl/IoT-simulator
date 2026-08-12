@@ -10,14 +10,8 @@
     "dev:pull": "dev pull",
     "dev:build": "COMPOSE_BAKE=true dev build",
     "prod:build": "COMPOSE_BAKE=true prod build",
-    "dev:cp": "dev cp postgresql/backup.dump postgres:/tmp",
-    "backup": "bash backup.sh",
-    "dev:seed": "dev:cp && dev:restore",
-    "front:up": "dev exec -it front pnpm turbo",
     "back:up": "dev exec -it back sh ./entrypoint.sh",
-    "back:bash": "dev exec -it back bash",
-    "front:bash": "dev exec -it front sh",
-    "postgres:bash": "dev exec -it postgres bash",
+    "back:sh": "dev exec -it back sh",
     "logs": "dev logs -f",
     "init": "git submodule update --init --recursive"
   }
