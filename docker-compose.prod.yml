@@ -1,0 +1,33 @@
+x-prod: &prod
+  env_file: !override
+    - .env
+    - .env.prod
+
+services:
+  back:
+    <<: *prod
+    image: ${DOCKER_IMAGE_REGISTRY}/${PROJECT}/back:${PROD_TAG}
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile.prod
+      cache_from:
+        - "${DOCKER_IMAGE_REGISTRY}/${PROJECT}/back:production"
+      args:
+        - PROJECT=${PROJECT}
+        - DOCKER_IMAGE_REGISTRY=${DOCKER_IMAGE_REGISTRY}
+        - APK_MIRROR_URL=${APK_MIRROR_URL}
+        - PYPI_MIRROR_URL=${PYPI_MIRROR_URL}
+
+  nginx:
+    <<: *prod
+    depends_on:
+      back:
+        condition: service_healthy
+    volumes:
+      - ./nginx/prod.conf:/etc/nginx/conf.d/${PROJECT}.conf
+      # - ./nginx/prod.traefik.conf:/etc/nginx/conf.d/${PROJECT}.conf
+      # self-signed certificates
+      - ./nginx/ssl/:/etc/nginx/ssl
+      # prduction certificates
+      # - /etc/letsencrypt/live/example.com/fullchain.pem:/etc/nginx/ssl/fullchain.pem:ro
+      # - /etc/letsencrypt/live/example.com/privkey.pem:/etc/nginx/ssl/privkey.pem:ro

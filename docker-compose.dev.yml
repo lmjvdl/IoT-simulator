@@ -1,0 +1,13 @@
+services:
+  back:
+    image: ${DOCKER_IMAGE_REGISTRY}/${PROJECT}/back:develop
+    ports:
+      - 127.0.0.1:8000:8000
+    volumes:
+      - ./backend:/app/django
+    command: ["sleep", "infinity"]
+
+  nginx:
+    volumes:
+      - ./nginx/dev.conf:/etc/nginx/conf.d/${PROJECT}.conf
+
