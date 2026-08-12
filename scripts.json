@@ -1,0 +1,24 @@
+{
+  "scripts": {
+    "dev": "docker compose --env-file .env --file docker-compose.yml --file docker-compose.dev.yml",
+    "prod": "docker compose --env-file .env --env-file .env.prod --file docker-compose.yml --file docker-compose.prod.yml",
+    "deploy": "docker compose --env-file .env --env-file .env.prod --file docker-compose.deploy.yml",
+    "dev:up": "dev up -d",
+    "dev:down": "dev down -v",
+    "prod:up": "prod up -d",
+    "prod:down": "prod down",
+    "dev:pull": "dev pull",
+    "dev:build": "COMPOSE_BAKE=true dev build",
+    "prod:build": "COMPOSE_BAKE=true prod build",
+    "dev:cp": "dev cp postgresql/backup.dump postgres:/tmp",
+    "backup": "bash backup.sh",
+    "dev:seed": "dev:cp && dev:restore",
+    "front:up": "dev exec -it front pnpm turbo",
+    "back:up": "dev exec -it back sh ./entrypoint.sh",
+    "back:bash": "dev exec -it back bash",
+    "front:bash": "dev exec -it front sh",
+    "postgres:bash": "dev exec -it postgres bash",
+    "logs": "dev logs -f",
+    "init": "git submodule update --init --recursive"
+  }
+}
